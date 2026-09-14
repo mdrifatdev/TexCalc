@@ -74,6 +74,18 @@ export const knitting = {
   loopDensity:       (wpi, cpi)                       => wpi * cpi,
   yarnConsumptionKg: (fabricKg, wastePct)             => fabricKg * (1 + wastePct / 100),
   productionKgShift: (rpm, feeders, sl, tex, hours)   => (rpm * feeders * sl * tex * 60 * hours) / 1e9,
+  singleJerseyProduction: (diameter, gauge, rpm, stitchLengthMm, yarnCountNe, efficiencyPct, feeders) => {
+    const needles = Math.round(diameter * gauge * 3.1416);
+    const productionKgDay =
+      (needles * stitchLengthMm * rpm * (efficiencyPct / 100) * feeders * 24 * 60)
+      / (1693517 * yarnCountNe);
+
+    return {
+      needles,
+      kgHr: productionKgDay / 24,
+      kgDay: productionKgDay,
+    };
+  },
   shrinkageAllowance:(finalWidth, shrinkagePct)        => finalWidth / (1 - shrinkagePct / 100),
   fabricWidthCylinder:(diameter, gaugeAdj)            => Math.PI * diameter * gaugeAdj,
   tightnessFactor:   (tex, sl)                        => Math.sqrt(tex) / sl,

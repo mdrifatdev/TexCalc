@@ -13,7 +13,18 @@ const TABS = [
   { id: 'gsm',        labelKey: 'gsmStitchTab'  },
   { id: 'production', labelKey: 'productionKTab' },
   { id: 'fabric',     labelKey: 'fabricTab'      },
+  { id: 'single-jersey', labelKey: 'singleJerseyTab' },
 ];
+
+const SINGLE_JERSEY_DEFAULTS = {
+  dia: '34',
+  gauge: '24',
+  rpm: '30',
+  sl: '2.8',
+  count: '30',
+  efficiency: '85',
+  feeder: '102',
+};
 
 // ─── GSM & Stitch Tab ─────────────────────────────────────────────────────────
 function GSMStitchTab() {
@@ -118,6 +129,93 @@ function ProductionTab() {
   );
 }
 
+// ─── Single Jersey Production Tab ─────────────────────────────────────────────
+function SingleJerseyTab() {
+  const { t } = useLang();
+  const [dia, setDia] = useState(SINGLE_JERSEY_DEFAULTS.dia);
+  const [gauge, setGauge] = useState(SINGLE_JERSEY_DEFAULTS.gauge);
+  const [rpm, setRpm] = useState(SINGLE_JERSEY_DEFAULTS.rpm);
+  const [sl, setSl] = useState(SINGLE_JERSEY_DEFAULTS.sl);
+  const [count, setCount] = useState(SINGLE_JERSEY_DEFAULTS.count);
+  const [efficiency, setEfficiency] = useState(SINGLE_JERSEY_DEFAULTS.efficiency);
+  const [feederOverride, setFeederOverride] = useState(null);
+
+  const feeder = feederOverride ?? (
+    dia && parseFloat(dia) > 0 ? (parseFloat(dia) * 3).toString() : ''
+  );
+
+  const handleFeederChange = (value) => {
+    setFeederOverride(value);
+  };
+
+  const hasValidInputs = [dia, gauge, rpm, sl, count, efficiency, feeder]
+    .every((value) => Number.isFinite(parseFloat(value)) && parseFloat(value) > 0);
+
+  const production = hasValidInputs
+    ? knitting.singleJerseyProduction(
+        parseFloat(dia),
+        parseFloat(gauge),
+        parseFloat(rpm),
+        parseFloat(sl),
+        parseFloat(count),
+        parseFloat(efficiency),
+        parseFloat(feeder),
+      )
+    : null;
+
+  useAutoHistory({
+    calcId: 'kn-single-jersey',
+    calcName: 'Single Jersey Production',
+    category: 'knitting',
+    page: '/knitting',
+    tabId: 'single-jersey',
+    resultLabel: 'Production',
+    resultValue: production?.kgDay ?? null,
+    resultUnit: 'kg/day',
+  });
+
+  const reset = () => {
+    setDia(SINGLE_JERSEY_DEFAULTS.dia);
+    setGauge(SINGLE_JERSEY_DEFAULTS.gauge);
+    setRpm(SINGLE_JERSEY_DEFAULTS.rpm);
+    setSl(SINGLE_JERSEY_DEFAULTS.sl);
+    setCount(SINGLE_JERSEY_DEFAULTS.count);
+    setEfficiency(SINGLE_JERSEY_DEFAULTS.efficiency);
+    setFeederOverride(null);
+  };
+
+  return (
+    <CalcCard titleKey="singleJerseyTitle">
+      <CardInputs onReset={reset}>
+        <p className="text-xs text-light-muted dark:text-dark-muted -mb-1">
+          {t('editableDefaults')}
+        </p>
+        <InputField label={t('jerseyDia')} value={dia} onChange={setDia} unit="in" placeholder="34" />
+        <InputField label={t('jerseyGauge')} value={gauge} onChange={setGauge} unit="gg" placeholder="24" />
+        <InputField label={t('jerseyRpm')} value={rpm} onChange={setRpm} unit="RPM" placeholder="30" />
+        <InputField label={t('jerseyFeeder')} value={feeder} onChange={handleFeederChange} unit="auto ×3" placeholder="102" />
+        <InputField label={t('jerseyStitchLength')} value={sl} onChange={setSl} unit="mm" placeholder="2.8" />
+        <InputField label={t('jerseyYarnCount')} value={count} onChange={setCount} unit="Ne" placeholder="30" />
+        <InputField label={t('jerseyEfficiency')} value={efficiency} onChange={setEfficiency} unit="%" placeholder="85" />
+      </CardInputs>
+      <CardResults>
+        <ResultCard label={t('jerseyNeedlesResult')} value={production?.needles ?? null} />
+        <ResultCard
+          label={t('jerseyKgHrResult')}
+          value={production ? production.kgHr.toFixed(2) : null}
+          unit="kg/hr"
+        />
+        <ResultCard
+          label={t('jerseyKgDayResult')}
+          value={production ? production.kgDay.toFixed(2) : null}
+          unit="kg/day"
+        />
+        <FormulaBox formula={'Needles = Dia × Gauge × 3.1416\nKg/day = (Needles × SL × RPM × Efficiency × Feeders × 24 × 60) ÷ (1693517 × Ne)'} />
+      </CardResults>
+    </CalcCard>
+  );
+}
+
 // ─── Fabric Properties Tab ────────────────────────────────────────────────────
 function FabricTab() {
   const { t } = useLang();
@@ -206,6 +304,7 @@ export default function Knitting() {
       {activeTab === 'gsm'        && <GSMStitchTab />}
       {activeTab === 'production' && <ProductionTab />}
       {activeTab === 'fabric'     && <FabricTab />}
+      {activeTab === 'single-jersey' && <SingleJerseyTab />}
     </CalcPage>
   );
 }

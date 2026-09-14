@@ -18,6 +18,7 @@ export const ALL_CALCULATORS = [
   { id: 'kn-gsm',        page: '/knitting', tabId: 'gsm',        category: 'knitting', bn: 'জিএসএম ও স্টিচ লেংথ',            en: 'GSM & Stitch Length' },
   { id: 'kn-production', page: '/knitting', tabId: 'production', category: 'knitting', bn: 'প্রডাকশন ও কনসাম্পশন',            en: 'Production & Consumption' },
   { id: 'kn-fabric',     page: '/knitting', tabId: 'fabric',     category: 'knitting', bn: 'ফ্যাব্রিক প্রপার্টি',               en: 'Fabric Properties' },
+  { id: 'kn-single-jersey', page: '/knitting', tabId: 'single-jersey', category: 'knitting', bn: 'সিঙ্গেল জার্সি প্রডাকশন', en: 'Single Jersey Production' },
 
   // ── Dyeing (calcPrefix="dy") ──────────────────────────────────────────────
   { id: 'dy-liquor',     page: '/dyeing',   tabId: 'liquor',     category: 'dyeing',   bn: 'লিকার রেশিও ও লবণ',               en: 'Liquor Ratio & Salt' },
