@@ -23,7 +23,7 @@ const SINGLE_JERSEY_DEFAULTS = {
   sl: '2.8',
   count: '30',
   efficiency: '85',
-  feeder: '102',
+  shiftHours: '8',
 };
 
 // ─── GSM & Stitch Tab ─────────────────────────────────────────────────────────
@@ -138,6 +138,7 @@ function SingleJerseyTab() {
   const [sl, setSl] = useState(SINGLE_JERSEY_DEFAULTS.sl);
   const [count, setCount] = useState(SINGLE_JERSEY_DEFAULTS.count);
   const [efficiency, setEfficiency] = useState(SINGLE_JERSEY_DEFAULTS.efficiency);
+  const [shiftHours, setShiftHours] = useState(SINGLE_JERSEY_DEFAULTS.shiftHours);
   const [feederOverride, setFeederOverride] = useState(null);
 
   const feeder = feederOverride ?? (
@@ -148,7 +149,7 @@ function SingleJerseyTab() {
     setFeederOverride(value);
   };
 
-  const hasValidInputs = [dia, gauge, rpm, sl, count, efficiency, feeder]
+  const hasValidInputs = [dia, gauge, rpm, sl, count, efficiency, feeder, shiftHours]
     .every((value) => Number.isFinite(parseFloat(value)) && parseFloat(value) > 0);
 
   const production = hasValidInputs
@@ -160,6 +161,7 @@ function SingleJerseyTab() {
         parseFloat(count),
         parseFloat(efficiency),
         parseFloat(feeder),
+        parseFloat(shiftHours),
       )
     : null;
 
@@ -170,8 +172,8 @@ function SingleJerseyTab() {
     page: '/knitting',
     tabId: 'single-jersey',
     resultLabel: 'Production',
-    resultValue: production?.kgDay ?? null,
-    resultUnit: 'kg/day',
+    resultValue: production?.kgShift ?? null,
+    resultUnit: 'kg/shift',
   });
 
   const reset = () => {
@@ -181,6 +183,7 @@ function SingleJerseyTab() {
     setSl(SINGLE_JERSEY_DEFAULTS.sl);
     setCount(SINGLE_JERSEY_DEFAULTS.count);
     setEfficiency(SINGLE_JERSEY_DEFAULTS.efficiency);
+    setShiftHours(SINGLE_JERSEY_DEFAULTS.shiftHours);
     setFeederOverride(null);
   };
 
@@ -193,10 +196,37 @@ function SingleJerseyTab() {
         <InputField label={t('jerseyDia')} value={dia} onChange={setDia} unit="in" placeholder="34" />
         <InputField label={t('jerseyGauge')} value={gauge} onChange={setGauge} unit="gg" placeholder="24" />
         <InputField label={t('jerseyRpm')} value={rpm} onChange={setRpm} unit="RPM" placeholder="30" />
-        <InputField label={t('jerseyFeeder')} value={feeder} onChange={handleFeederChange} unit="auto ×3" placeholder="102" />
+        <InputField label={t('jerseyFeeder')} value={feeder} onChange={handleFeederChange} unit={t('jerseyFeederRule')} placeholder="102" />
         <InputField label={t('jerseyStitchLength')} value={sl} onChange={setSl} unit="mm" placeholder="2.8" />
         <InputField label={t('jerseyYarnCount')} value={count} onChange={setCount} unit="Ne" placeholder="30" />
         <InputField label={t('jerseyEfficiency')} value={efficiency} onChange={setEfficiency} unit="%" placeholder="85" />
+        <InputField label={t('jerseyShiftHours')} value={shiftHours} onChange={setShiftHours} unit="hr" placeholder="8" />
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setShiftHours('8')}
+            className={[
+              'rounded-lg border py-2 text-xs font-medium transition-all duration-200',
+              shiftHours === '8'
+                ? 'border-accent bg-accent/10 text-accent'
+                : 'border-light-border dark:border-dark-border text-light-muted dark:text-dark-muted hover:border-accent hover:text-accent',
+            ].join(' ')}
+          >
+            {t('shift8Hours')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShiftHours('12')}
+            className={[
+              'rounded-lg border py-2 text-xs font-medium transition-all duration-200',
+              shiftHours === '12'
+                ? 'border-accent bg-accent/10 text-accent'
+                : 'border-light-border dark:border-dark-border text-light-muted dark:text-dark-muted hover:border-accent hover:text-accent',
+            ].join(' ')}
+          >
+            {t('shift12Hours')}
+          </button>
+        </div>
       </CardInputs>
       <CardResults>
         <ResultCard label={t('jerseyNeedlesResult')} value={production?.needles ?? null} />
@@ -206,11 +236,11 @@ function SingleJerseyTab() {
           unit="kg/hr"
         />
         <ResultCard
-          label={t('jerseyKgDayResult')}
-          value={production ? production.kgDay.toFixed(2) : null}
-          unit="kg/day"
+          label={t('jerseyKgShiftResult')}
+          value={production ? production.kgShift.toFixed(2) : null}
+          unit="kg/shift"
         />
-        <FormulaBox formula={'Needles = Dia × Gauge × 3.1416\nKg/day = (Needles × SL × RPM × Efficiency × Feeders × 24 × 60) ÷ (1693517 × Ne)'} />
+        <FormulaBox formula={'Needles = Dia × Gauge × 3.1416\nKg/shift = (Needles × SL × RPM × Efficiency × Feeders × Shift Hours × 60) ÷ (1693517 × Ne)'} />
       </CardResults>
     </CalcCard>
   );
