@@ -59,6 +59,14 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Set Android version from tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          CODE=$(echo "$VERSION" | awk -F. '{print $1*10000 + $2*100 + $3}')
+          perl -i -pe "s/versionCode [0-9]+/versionCode $CODE/" android/app/build.gradle
+          perl -i -pe "s/versionName \"[^"]*\"/versionName \"$VERSION\"/" android/app/build.gradle
+          grep -E 'versionCode|versionName' android/app/build.gradle
+
       - name: Build release APK
         working-directory: android
         run: ./gradlew --no-daemon assembleRelease
