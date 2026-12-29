@@ -42,3 +42,9 @@ export const ALL_CALCULATORS = [
   { id: 'co-count',       page: '/converter', tabId: 'count',       category: 'converter', bn: 'কাউন্ট রূপান্তর',               en: 'Yarn Count Converter' },
   { id: 'co-temperature', page: '/converter', tabId: 'temperature', category: 'converter', bn: 'তাপমাত্রা রূপান্তর',            en: 'Temperature Converter' },
 ];
+
+export function getCalculatorTabParams(page) {
+  return ALL_CALCULATORS
+    .filter((calculator) => calculator.page === page)
+    .map((calculator) => ({ tab: calculator.tabId }));
+}

@@ -1,5 +1,7 @@
+'use client';
+
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { Sun, Moon, Menu, X, Search } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useLang } from '../../context/LangContext';
@@ -8,7 +10,7 @@ import { ALL_CALCULATORS } from '../../utils/calculators';
 export default function Navbar({ sidebarOpen, setSidebarOpen }) {
   const { theme, toggleTheme } = useTheme();
   const { t, toggleLang, lang } = useLang();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [query, setQuery] = useState('');
   const [showDrop, setShowDrop] = useState(false);
@@ -39,7 +41,7 @@ export default function Navbar({ sidebarOpen, setSidebarOpen }) {
   const handleSelect = (calc) => {
     setQuery('');
     setShowDrop(false);
-    navigate(calc.page, { state: { tab: calc.tabId } });
+    router.push(`${calc.page}/${encodeURIComponent(calc.tabId)}`);
   };
 
   return (

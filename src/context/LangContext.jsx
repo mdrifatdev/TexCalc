@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState } from 'react';
 import { translations } from '../utils/lang';
 
@@ -7,9 +6,18 @@ const LangContext = createContext(null);
 const STORAGE_KEY = 'texcalc-lang';
 
 export function LangProvider({ children }) {
-  const [lang, setLang] = useState(
-    () => localStorage.getItem(STORAGE_KEY) || 'bn'
-  );
+  const [lang, setLang] = useState('bn');
+
+  // Restore browser-only state after hydration so server and client markup match.
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setLang(localStorage.getItem(STORAGE_KEY) || 'bn');
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const toggleLang = () => {
     setLang((prev) => {

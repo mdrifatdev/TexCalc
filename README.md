@@ -4,37 +4,37 @@
 
 ![Status](https://img.shields.io/badge/Status-Work_in_Progress-orange)
 ![Version](https://img.shields.io/badge/Version-1.0.0-blue)
-![Tech Stack](https://img.shields.io/badge/Tech-React_%7C_Vite_%7C_Tailwind_v4-emerald)
+![Tech Stack](https://img.shields.io/badge/Tech-Next.js_%7C_React_%7C_Tailwind_v4-emerald)
 
-TexCalc is a modern, fast, and highly responsive web application designed to simplify complex calculations for the textile industry. Built with a sleek Glassmorphism UI, it aims to bridge the gap between textile engineering and web development.
+TexCalc is a bilingual textile engineering calculator built with Next.js, React, and Tailwind CSS. Its server-rendered routes provide search-friendly pages for each textile discipline, while interactive calculators run in the browser.
 
 ## ✨ Features
 
 ### 🚀 Current Features
 * **Yarn Count Converter:** Instantly convert between English (Ne), Metric (Nm), Tex, and Denier.
-* **Modern UI/UX:** Premium Glassmorphism design aesthetics.
+* **Textile calculators:** Spinning, weaving, knitting, dyeing, garments, textile quality control, and unit converters.
+* **Modern UI/UX:** Responsive interface with a dark and light theme.
 * **Theme Support:** Smooth Dark and Light mode toggling.
-* **Fully Responsive:** Optimized for both mobile devices and desktop environments.
+* **Bilingual:** Bangla and English interface.
+* **Favorites and history:** Saved locally in the browser.
+* **SEO-ready routes:** Each calculator section and tab has its own static URL and page metadata.
+* **Offline Android app:** Capacitor packages the locally bundled calculator interface; calculations work without an internet connection.
 
 ### 📅 Upcoming Features (Roadmap)
-Over the next few weeks, the following modules will be integrated:
-* **GSM Master:** Automated fabric weight calculations.
-* **Fabric Consumption:** Precise consumption tools for apparel manufacturing.
-* **Department-Specific Tools:** Dedicated pages for Spinning, Weaving, Knitting, Dyeing, Garments, and TTQC.
-* **AI Defect Detection:** Future integration of an automated fabric defect identification system (SaaS).
+Future plans may include an Android app and additional textile calculators.
 
 ## 🛠️ Tech Stack
-* **Frontend:** React (Vite)
+* **Frontend:** Next.js App Router and React
 * **Styling:** Tailwind CSS v4
-* **Routing:** React Router DOM
-* **Deployment:** Vercel
+* **Website:** Next.js static export, deployable to Vercel or any static host
+* **Android:** Capacitor Android project using the same exported web app
 
 ## 🚀 Getting Started
 
 Follow these steps to run the project locally on your machine.
 
 ### Prerequisites
-* [Node.js](https://nodejs.org/) installed
+* [Node.js](https://nodejs.org/) 20.9 or newer
 * Git
 
 ### Installation
@@ -56,7 +56,16 @@ Follow these steps to run the project locally on your machine.
     ```
 
 4.  **View in Browser:**
-    Open `http://localhost:5173` to view it in the browser. You can also run `npm run dev -- --host` to test on your mobile device via the local network.
+    Open `http://localhost:5000` to view it in the browser. The development server listens on the local network, so you can also test it from a phone on the same network.
+
+### Build the Android app
+
+1. Install Android Studio and its Android SDK.
+2. Create the native project once with `npm run android:add`.
+3. Build the static app and sync it into Android with `npm run android:build`.
+4. Open the Android project with `npm run android:open`, then build or run it from Android Studio.
+
+The generated Android app loads its bundled files locally. The hosted website remains online-only; Android app updates require a new app build and release.
 
 ## 👨‍💻 Author
 

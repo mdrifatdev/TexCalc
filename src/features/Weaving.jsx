@@ -1,6 +1,7 @@
+'use client';
+
 import { useState } from 'react';
 import { Grid3x3 } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
 import CalcPage, { CalcCard, CardInputs, CardResults } from '../components/ui/CalcPage';
 import InputField from '../components/ui/InputField';
 import ResultCard from '../components/ui/ResultCard';
@@ -8,6 +9,7 @@ import FormulaBox from '../components/ui/FormulaBox';
 import { useLang } from '../context/LangContext';
 import { weaving } from '../utils/formulas';
 import { useAutoHistory } from '../hooks/useAutoHistory';
+import { useTabNavigation } from '../hooks/useTabNavigation';
 
 const TABS = [
   { id: 'gsm',        labelKey: 'gsmCoverTab'  },
@@ -254,17 +256,8 @@ function EfficiencyTab() {
   );
 }
 
-export default function Weaving() {
-  const location = useLocation();
-  const [prevLocationKey, setPrevLocationKey] = useState(location.key);
-  const [activeTab, setActiveTab] = useState(location.state?.tab || 'gsm');
-
-  if (location.key !== prevLocationKey) {
-    setPrevLocationKey(location.key);
-    if (location.state?.tab) {
-      setActiveTab(location.state.tab);
-    }
-  }
+export default function Weaving({ initialTab }) {
+  const [activeTab, setActiveTab] = useTabNavigation(initialTab, TABS.map((tab) => tab.id));
 
   return (
     <CalcPage icon={Grid3x3} titleKey="weavingTitle" descKey="weavingDesc2"

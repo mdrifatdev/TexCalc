@@ -1,5 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 
 const AppContext = createContext(null);
 
@@ -9,10 +8,27 @@ const MAX_HISTORY = 10;
 
 export function AppProvider({ children }) {
   // ── History ────────────────────────────────────────────────────────────────
-  const [history, setHistory] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
-    catch { return []; }
-  });
+  const [history, setHistory] = useState([]);
+  const [favorites, setFavorites] = useState([]);
+
+  // Restore browser-only state after hydration so server and client markup match.
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
+    try {
+      const savedHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      setHistory(Array.isArray(savedHistory) ? savedHistory : []);
+    } catch {
+      setHistory([]);
+    }
+
+    try {
+      const savedFavorites = JSON.parse(localStorage.getItem(FAVS_KEY) || '[]');
+      setFavorites(Array.isArray(savedFavorites) ? savedFavorites : []);
+    } catch {
+      setFavorites([]);
+    }
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
 
   // entry = { calcId, calcName, category, page, tabId, resultLabel, resultValue, resultUnit }
   const addHistory = useCallback((entry) => {
@@ -33,11 +49,6 @@ export function AppProvider({ children }) {
 
   // ── Favourites ────────────────────────────────────────────────────────────
   // A favourite is identified by calcId (e.g. 'sp-count')
-  const [favorites, setFavorites] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(FAVS_KEY)) || []; }
-    catch { return []; }
-  });
-
   const toggleFavorite = useCallback((id) => {
     setFavorites((prev) => {
       const next = prev.includes(id)

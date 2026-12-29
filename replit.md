@@ -1,12 +1,13 @@
 # TexCalc — Textile Engineering Calculator
 
 ## Overview
-A production-ready bilingual (Bangla/English) textile engineering calculator web app built with React + Vite + Tailwind CSS v4. Features 50+ calculators across 6 domains, calculation history, favorites system, and bilingual search.
+A production-ready bilingual (Bangla/English) textile engineering calculator web app built with Next.js App Router, React, and Tailwind CSS v4. Features calculators across textile domains, calculation history, favorites, and bilingual search.
 
 ## Tech Stack
-- **React 19** + **Vite 8**
+- **Next.js 16** + **React 19** (static export)
+- **Capacitor 7** (offline Android app packaging)
 - **Tailwind CSS v4** (configured via `src/index.css` `@theme` block)
-- **React Router DOM v6** (HashRouter)
+- **Next.js App Router** (`app/`), static export to `out/`
 - **Lucide React** (icons only)
 - **Google Fonts — Sora**
 
@@ -28,7 +29,7 @@ A production-ready bilingual (Bangla/English) textile engineering calculator web
 ### Components
 - `src/components/layout/Navbar.jsx` — sticky top bar with search dropdown, lang/theme toggles
 - `src/components/layout/Sidebar.jsx` — nav links + favorites section
-- `src/components/layout/Layout.jsx` — wraps pages, includes developer footer
+- `src/components/layout/Layout.jsx` — client-side app shell and developer footer
 - `src/components/ui/InputField.jsx` — labeled input with unit badge
 - `src/components/ui/ResultCard.jsx` — result display with clipboard copy
 - `src/components/ui/FormulaBox.jsx` — monospace formula display
@@ -36,13 +37,13 @@ A production-ready bilingual (Bangla/English) textile engineering calculator web
 - `src/components/ui/CalcPage.jsx` — page wrapper: tab bar (scrollable, star-favorite per tab), `InputPanel`, `ResultPanel`, `CalcCard`, `CardInputs`, `CardResults`
 
 ### Pages
-- `src/pages/Home.jsx` — hero, 2-col mobile / 3-col desktop grid, favorites, history
-- `src/pages/Spinning.jsx` — Count Conversion (bidirectional), Twist, Strength, Production, Quality
-- `src/pages/Weaving.jsx` — GSM & Cover, Dimensions & Weight, Efficiency & Production
-- `src/pages/Knitting.jsx` — GSM & Stitch, Production, Fabric Properties
-- `src/pages/Dyeing.jsx` — Liquor Ratio, Chemicals, Recipe & Batch
-- `src/pages/Garments.jsx` — Efficiency, Consumption, Targets
-- `src/pages/TTQC.jsx` — AQL (ISO 2859-1), Defect Metrics, Quality Metrics, Fabric Tests
+- `src/features/Home.jsx` — hero, 2-col mobile / 3-col desktop grid, favorites, history
+- `src/features/Spinning.jsx` — Count Conversion (bidirectional), Twist, Strength, Production, Quality
+- `src/features/Weaving.jsx` — GSM & Cover, Dimensions & Weight, Efficiency & Production
+- `src/features/Knitting.jsx` — GSM & Stitch, Production, Fabric Properties
+- `src/features/Dyeing.jsx` — Liquor Ratio, Chemicals, Recipe & Batch
+- `src/features/Garments.jsx` — Efficiency, Consumption, Targets
+- `src/features/TTQC.jsx` — AQL (ISO 2859-1), Defect Metrics, Quality Metrics, Fabric Tests
 
 ## Key Features
 - **Bidirectional count conversion** — type in any of Ne/Tex/Denier/Nm, all others update
@@ -61,7 +62,8 @@ Colors defined in `src/index.css` via Tailwind `@theme {}`:
 
 ## Development
 - Dev server: `npm run dev` → port 5000
-- Build: `npm run build` → `dist/`
+- Build: `npm run build` → `out/`
+- Android sync: `npm run android:sync`
 
 ## Extensibility
 - **New calculator**: add function to `formulas.js` + string to `lang.js` + tab in relevant page + entry in `calculators.js`
