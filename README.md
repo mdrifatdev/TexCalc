@@ -67,6 +67,26 @@ Follow these steps to run the project locally on your machine.
 
 The generated Android app loads its bundled files locally. The hosted website remains online-only; Android app updates require a new app build and release.
 
+### Publish an Android GitHub Release
+
+The `Release Android app` GitHub Actions workflow builds and publishes a signed APK whenever a version tag beginning with `v` is pushed (for example, `v1.0.0`). It also attaches a SHA-256 checksum.
+
+Before the first release, add these repository Actions secrets under **Settings → Secrets and variables → Actions**:
+
+* `ANDROID_KEYSTORE_BASE64`: the release keystore file encoded as Base64.
+* `ANDROID_KEYSTORE_PASSWORD`: the keystore password.
+* `ANDROID_KEY_ALIAS`: the signing key alias.
+* `ANDROID_KEY_PASSWORD`: the signing key password.
+
+After merging the workflow, create and push a version tag:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The workflow generates the Capacitor Android project in CI, builds the APK, signs and verifies it, then creates a GitHub Release with generated release notes.
+
 ## 👨‍💻 Author
 
 **Md. Rifat Aslam (@mdrifatdev)** *Textile Engineer & Programmer*
