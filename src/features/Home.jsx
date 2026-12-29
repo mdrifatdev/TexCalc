@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { Wind, Grid3x3, Layers, Droplets, Shirt, ClipboardCheck, Search, X, Clock, Star, Trash2, RefreshCw } from 'lucide-react';
 import CategoryCard from '../components/ui/CategoryCard';
 import { useLang } from '../context/LangContext';
@@ -24,8 +26,11 @@ const CATEGORY_BN = {
 export default function Home() {
   const { t, lang } = useLang();
   const { history, clearHistory, favorites } = useApp();
-  const navigate = useNavigate();
+  const router = useRouter();
   const [query, setQuery] = useState('');
+  const navigateToCalculator = (calculator) => {
+    router.push(`${calculator.page}/${encodeURIComponent(calculator.tabId)}`);
+  };
 
   const searchResults = query.trim().length > 0
     ? ALL_CALCULATORS.filter((c) => {
@@ -98,7 +103,7 @@ export default function Home() {
               {searchResults.map((c, i) => (
                 <button
                   key={c.id}
-                  onClick={() => navigate(c.page, { state: { tab: c.tabId } })}
+                  onClick={() => navigateToCalculator(c)}
                   className="flex items-center gap-3 p-4 rounded-xl border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface hover:border-accent hover:-translate-y-0.5 transition-all duration-200 text-left animate-fade-up"
                   style={{ animationDelay: `${i * 40}ms` }}
                 >
@@ -126,7 +131,7 @@ export default function Home() {
             {favCalcs.map((c) => (
               <button
                 key={c.id}
-                onClick={() => navigate(c.page, { state: { tab: c.tabId } })}
+                onClick={() => navigateToCalculator(c)}
                 className="flex items-center gap-2 px-3 py-2 rounded-lg border border-accent/40 bg-accent/5 text-sm text-accent hover:bg-accent/15 hover:border-accent transition-all duration-200 hover:-translate-y-0.5"
               >
                 <Star size={12} className="fill-accent" />
@@ -157,7 +162,7 @@ export default function Home() {
             {history.slice(0, 6).map((h, i) => (
               <button
                 key={h.id}
-                onClick={() => navigate(h.page, { state: { tab: h.tabId } })}
+                onClick={() => navigateToCalculator(h)}
                 className="text-left p-4 rounded-xl border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface hover:border-accent hover:-translate-y-0.5 transition-all duration-200 animate-scale-in"
                 style={{ animationDelay: `${i * 50}ms` }}
               >

@@ -1,13 +1,15 @@
+'use client';
+
 import { useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { usePathname } from 'next/navigation';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import { useLang } from '../../context/LangContext';
 
-export default function Layout() {
+export default function Layout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { t } = useLang();
-  const location = useLocation();
+  const pathname = usePathname();
 
   return (
     <div className="min-h-screen bg-light-bg dark:bg-dark-bg transition-colors duration-200 font-sans">
@@ -18,8 +20,8 @@ export default function Layout() {
 
       <main className="min-h-[calc(100vh-4rem)] lg:ml-60 p-4 md:p-6 lg:p-8">
         {/* key re-mounts on route change → triggers fade-up animation */}
-        <div key={location.pathname} className="animate-fade-up">
-          <Outlet />
+        <div key={pathname} className="animate-fade-up">
+          {children}
         </div>
       </main>
 

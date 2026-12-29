@@ -1,12 +1,14 @@
+'use client';
+
 import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
 import CalcPage, { InputPanel, ResultPanel } from '../components/ui/CalcPage';
 import InputField from '../components/ui/InputField';
 import FormulaBox from '../components/ui/FormulaBox';
 import { useLang } from '../context/LangContext';
 import { spinning } from '../utils/formulas';
 import { useAutoHistory } from '../hooks/useAutoHistory';
+import { useTabNavigation } from '../hooks/useTabNavigation';
 
 const TABS = [
   { id: 'length',      labelKey: 'lengthTab' },
@@ -274,17 +276,8 @@ K  = °C + 273.15
 }
 
 // ─── Main Converter Page ──────────────────────────────────────────────────────
-export default function Converter() {
-  const location = useLocation();
-  const [prevLocationKey, setPrevLocationKey] = useState(location.key);
-  const [activeTab, setActiveTab] = useState(location.state?.tab || 'length');
-
-  if (location.key !== prevLocationKey) {
-    setPrevLocationKey(location.key);
-    if (location.state?.tab) {
-      setActiveTab(location.state.tab);
-    }
-  }
+export default function Converter({ initialTab }) {
+  const [activeTab, setActiveTab] = useTabNavigation(initialTab, TABS.map((tab) => tab.id));
 
   return (
     <CalcPage

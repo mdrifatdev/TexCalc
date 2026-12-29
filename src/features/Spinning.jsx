@@ -1,6 +1,7 @@
+'use client';
+
 import { useState } from 'react';
 import { Wind } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
 import CalcPage, { InputPanel, ResultPanel, CalcCard, CardInputs, CardResults } from '../components/ui/CalcPage';
 import InputField from '../components/ui/InputField';
 import ResultCard from '../components/ui/ResultCard';
@@ -8,6 +9,7 @@ import FormulaBox from '../components/ui/FormulaBox';
 import { useLang } from '../context/LangContext';
 import { spinning } from '../utils/formulas';
 import { useAutoHistory } from '../hooks/useAutoHistory';
+import { useTabNavigation } from '../hooks/useTabNavigation';
 
 const TABS = [
   { id: 'count',      labelKey: 'countConversion' },
@@ -287,18 +289,8 @@ function QualityTab() {
 }
 
 // ─── Spinning Page ────────────────────────────────────────────────────────────
-export default function Spinning() {
-  const location = useLocation();
-  const [prevLocationKey, setPrevLocationKey] = useState(location.key);
-  const [activeTab, setActiveTab] = useState(location.state?.tab || 'count');
-
-  // Respond to navigation state changes (from search/history/sidebar)
-  if (location.key !== prevLocationKey) {
-    setPrevLocationKey(location.key);
-    if (location.state?.tab) {
-      setActiveTab(location.state.tab);
-    }
-  }
+export default function Spinning({ initialTab }) {
+  const [activeTab, setActiveTab] = useTabNavigation(initialTab, TABS.map((tab) => tab.id));
 
   return (
     <CalcPage

@@ -1,4 +1,7 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { Wind, Grid3x3, Layers, Droplets, Shirt, ClipboardCheck, Home, Star, RefreshCw } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import { useApp } from '../../context/AppContext';
@@ -18,9 +21,10 @@ const navItems = [
 export default function Sidebar({ open, onClose }) {
   const { t, lang } = useLang();
   const { favorites } = useApp();
-  const navigate = useNavigate();
+  const pathname = usePathname();
+  const router = useRouter();
 
-  const linkClass = ({ isActive }) =>
+  const linkClass = (isActive) =>
     [
       'flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200',
       isActive
@@ -59,15 +63,16 @@ export default function Sidebar({ open, onClose }) {
               className="animate-fade-up"
               style={{ animationDelay: `${idx * 45}ms` }}
             >
-              <NavLink
-                to={path}
-                end={path === '/'}
-                className={linkClass}
+              <Link
+                href={path}
+                className={linkClass(
+                  pathname === path || (path !== '/' && pathname.startsWith(`${path}/`))
+                )}
                 onClick={onClose}
               >
                 <Icon size={18} />
                 <span>{t(labelKey)}</span>
-              </NavLink>
+              </Link>
             </div>
           ))}
         </nav>
@@ -83,7 +88,7 @@ export default function Sidebar({ open, onClose }) {
                 <button
                   key={c.id}
                   onClick={() => {
-                    navigate(c.page, { state: { tab: c.tabId } });
+                    router.push(`${c.page}/${encodeURIComponent(c.tabId)}`);
                     onClose();
                   }}
                   className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs text-light-muted dark:text-dark-muted hover:text-accent hover:bg-accent/10 transition-all duration-200"

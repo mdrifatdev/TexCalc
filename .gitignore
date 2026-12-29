@@ -10,6 +10,12 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.next
+out
+build
+.gradle
+android/.gradle
+android/local.properties
 *.local
 
 # Editor directories and files
