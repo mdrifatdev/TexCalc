@@ -143,3 +143,13 @@ writeFileSync(join(outDir, 'sw.js'), sw, 'utf8');
 console.log(
   `[generate-sw] wrote out/sw.js (${precache.length} precached URLs, cache ${cacheName})`,
 );
+
+// On Vercel, `next build` snapshots the static export into
+// .vercel/output/static before this script runs (the buildCommand chain
+// executes after it), so a sw.js written only to out/ never ships.
+// Mirror it into the Build Output API folder when present (Vercel builds).
+const vercelStaticDir = join(process.cwd(), '.vercel', 'output', 'static');
+if (existsSync(vercelStaticDir)) {
+  writeFileSync(join(vercelStaticDir, 'sw.js'), sw, 'utf8');
+  console.log('[generate-sw] also wrote .vercel/output/static/sw.js');
+}
