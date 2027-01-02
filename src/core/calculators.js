@@ -1,7 +1,9 @@
 // Calculator registry — ported 1:1 from Flutter v1.0.33
-// lib/core/calculators.dart. Mirrors ALL_CALCULATORS: 67 calculators,
-// 12 categories, with the same ids, Bangla/English names, formulas,
-// formula notes, inputs, compute functions and special-page flags.
+// lib/core/calculators.dart (67 calculators, 12 categories) plus 4
+// calculators added afterwards (sp-moisture, sp-imperfection, dy-deltae,
+// ie-motor) — 71 total. Ported entries keep the same ids, Bangla/English
+// names, formulas, formula notes, inputs, compute functions and
+// special-page flags as Flutter's ALL_CALCULATORS.
 
 import {
   SpinningFormulas, WeavingFormulas, KnittingFormulas, DyeingFormulas,
@@ -110,6 +112,45 @@ const calculators = [
       r('ইয়ার্ন রিয়ালাইজেশন', 'Yarn Realisation', SpinningFormulas.yarnRealisationPct(v.output, v.input), '%'),
       r('ওয়েস্ট', 'Waste', SpinningFormulas.wastePct(v.input, v.output), '%'),
     ],
+  },
+  {
+    id: 'sp-moisture', category: 'spinning',
+    titleBn: 'ময়েশ্চার রিগেইন', titleEn: 'Moisture Regain Correction',
+    formulaBn: 'কন্ডিশন্ড ওজন = পর্যবেক্ষিত ওজন × (100 + মানক রিগেইন) / (100 + বাস্তব রিগেইন) • শুকনো ওজন = পর্যবেক্ষিত ওজন / (1 + বাস্তব রিগেইন / 100)',
+    formulaEn: 'Conditioned weight = Observed × (100 + Standard regain) / (100 + Actual regain) • Oven-dry weight = Observed / (1 + Actual regain / 100)',
+    hasMainResult: false,
+    inputs: [
+      I('observed', 'পর্যবেক্ষিত ওজন', 'Observed Weight', 'kg', 100),
+      I('actualRegain', 'বাস্তব রিগেইন', 'Actual Regain', '%', 7),
+      I('standardRegain', 'মানক রিগেইন', 'Standard Regain', '%', 8.5),
+    ],
+    compute: (v) => {
+      const conditioned = (v.observed * (100 + v.standardRegain)) / (100 + v.actualRegain);
+      return [
+        r('কন্ডিশন্ড ওজন', 'Conditioned Weight', conditioned, 'kg'),
+        r('শুকনো ওজন (ওভেন-ড্রাই)', 'Oven-Dry Weight', v.observed / (1 + v.actualRegain / 100), 'kg'),
+        r('ওজন সমন্বয়', 'Weight Correction', conditioned - v.observed, 'kg'),
+      ];
+    },
+  },
+  {
+    id: 'sp-imperfection', category: 'spinning',
+    titleBn: 'সুতার ইমপারফেকশন (IPI)', titleEn: 'Yarn Imperfection (IPI)',
+    formulaBn: 'IPI = Thin + Thick + Neps (প্রতি km) • প্রতি 100 m = IPI / 10',
+    formulaEn: 'IPI = Thin + Thick + Neps (per km) • per 100 m = IPI / 10',
+    hasMainResult: false,
+    inputs: [
+      I('thin', 'থিন প্লেস', 'Thin Places', '/km', 40),
+      I('thick', 'থিক প্লেস', 'Thick Places', '/km', 120),
+      I('neps', 'নেপস', 'Neps', '/km', 180),
+    ],
+    compute: (v) => {
+      const ipi = v.thin + v.thick + v.neps;
+      return [
+        r('IPI', 'IPI', ipi, '/km', 0),
+        r('প্রতি 100 m ত্রুটি', 'Defects per 100 m', ipi / 10),
+      ];
+    },
   },
   {
     id: 'sp-roving', category: 'spinning',
@@ -651,6 +692,32 @@ const calculators = [
       r('OWF', 'OWF', DyeingFormulas.owfPercent(v.dye, v.fabric), '%'),
       r('ফিক্সেশন', 'Fixation', DyeingFormulas.fixationPct(v.dyed, v.washed), '%'),
     ],
+  },
+  {
+    id: 'dy-deltae', category: 'dyeing',
+    titleBn: 'রঙের পার্থক্য ΔE', titleEn: 'Colour Difference ΔE',
+    formulaBn: 'ΔE*ab = √(ΔL² + Δa² + Δb²) • ΔL = L₂ − L₁, Δa = a₂ − a₁, Δb = b₂ − b₁ (CIE76)',
+    formulaEn: 'ΔE*ab = √(ΔL² + Δa² + Δb²) • ΔL = L₂ − L₁, Δa = a₂ − a₁, Δb = b₂ − b₁ (CIE76)',
+    hasMainResult: false,
+    inputs: [
+      I('l1', 'স্ট্যান্ডার্ড L*', 'Standard L*', '', 50),
+      I('a1', 'স্ট্যান্ডার্ড a*', 'Standard a*', '', 20),
+      I('b1', 'স্ট্যান্ডার্ড b*', 'Standard b*', '', 30),
+      I('l2', 'স্যাম্পল L*', 'Sample L*', '', 48),
+      I('a2', 'স্যাম্পল a*', 'Sample a*', '', 23),
+      I('b2', 'স্যাম্পল b*', 'Sample b*', '', 27),
+    ],
+    compute: (v) => {
+      const dl = v.l2 - v.l1;
+      const da = v.a2 - v.a1;
+      const db = v.b2 - v.b1;
+      return [
+        r('ΔL', 'ΔL', dl),
+        r('Δa', 'Δa', da),
+        r('Δb', 'Δb', db),
+        r('মোট পার্থক্য ΔE*ab', 'Total Difference ΔE*ab', Math.sqrt(dl * dl + da * da + db * db)),
+      ];
+    },
   },
   {
     id: 'dy-cost', category: 'dyeing',
@@ -1460,6 +1527,27 @@ const calculators = [
       ];
     },
   },
+  {
+    id: 'ie-motor', category: 'ie',
+    titleBn: 'মোটর বিদ্যুৎ খরচ', titleEn: 'Motor Electricity Cost',
+    formulaBn: 'ইউনিট/দিন = kW × ঘণ্টা × লোড% / 100 • খরচ = ইউনিট × ট্যারিফ • মাসিক খরচ = দৈনিক × 30',
+    formulaEn: 'Units/day = kW × Hours × Load% / 100 • Cost = Units × Tariff • Monthly cost = Daily × 30',
+    hasMainResult: false,
+    inputs: [
+      I('power', 'মোটর পাওয়ার', 'Motor Power', 'kW', 75),
+      I('hours', 'চলার সময়', 'Running Hours', 'h/day', 16),
+      I('load', 'লোড', 'Load', '%', 80),
+      I('tariff', 'ট্যারিফ', 'Tariff', '/unit', 12),
+    ],
+    compute: (v) => {
+      const units = (v.power * v.hours * v.load) / 100;
+      return [
+        r('বিদ্যুৎ ব্যবহার', 'Units per Day', units, 'kWh', 0),
+        r('দৈনিক খরচ', 'Cost per Day', units * v.tariff),
+        r('মাসিক খরচ (30 দিন)', 'Cost per Month (30 days)', units * v.tariff * 30),
+      ];
+    },
+  },
 ];
 
 // ─── Categories ─────────────────────────────────────────────────────────────
@@ -1510,15 +1598,18 @@ export function defaultRawInputs(def) {
  * def.compute, or returns null when any required input is missing or
  * invalid. Never throws.
  */
-export function tryCompute(def, raw) {
+// Lab colour coordinates (a*/b* are routinely negative); mirrors
+// SIGNED_KEYS in validation.js.
+const SIGNED_KEYS = new Set(['l1', 'a1', 'b1', 'l2', 'a2', 'b2']);
+
+export function tryCompute(def, rawInput) {
+  const raw = rawInput ?? defaultRawInputs(def);
   const values = {};
   for (const input of def.inputs) {
     const parsed = parseStrictNumber(String(raw[input.key] ?? '').trim());
     if (parsed === null) return null;
+    if (parsed < 0 && !SIGNED_KEYS.has(input.key)) return null;
     values[input.key] = parsed;
-  }
-  for (const value of Object.values(raw)) {
-    if (isNegativeNumber(value)) return null;
   }
   try {
     return def.compute(values, {});
@@ -1537,11 +1628,6 @@ function parseStrictNumber(text) {
   if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t)) return null;
   const v = Number(t);
   return Number.isFinite(v) ? v : null;
-}
-
-function isNegativeNumber(text) {
-  const v = parseStrictNumber(text);
-  return v !== null && v < 0;
 }
 
 // ─── Search ─────────────────────────────────────────────────────────────────

@@ -8,13 +8,13 @@
 
 **Live site:** https://tex-calc.vercel.app
 
-TexCalc is a bilingual textile engineering calculator built with Next.js, React, and Tailwind CSS — the full v1.0.33 feature set (67 calculators, 12 categories) ported from the Flutter app. Its server-rendered routes provide search-friendly pages for each textile discipline, while interactive calculators run in the browser.
+TexCalc is a bilingual textile engineering calculator built with Next.js, React, and Tailwind CSS — the full v1.0.33 feature set ported from the Flutter app (67 calculators, 12 categories) plus 4 extra calculators — 71 in total. Its server-rendered routes provide search-friendly pages for each textile discipline, while interactive calculators run in the browser.
 
 ## ✨ Features
 
 ### 🚀 Current Features
 * **Yarn Count Converter:** Instantly convert between English (Ne), Metric (Nm), Tex, and Denier.
-* **67 textile calculators** across 12 categories: spinning, spinning prep, weaving, weaving prep, knitting, dyeing, finishing, printing, garments, TTQC, converter, and IE — including the count converter, AQL sampling, SMV operation breakdown, and the FOB cost sheet.
+* **71 textile calculators** across 12 categories: spinning, spinning prep, weaving, weaving prep, knitting, dyeing, finishing, printing, garments, TTQC, converter, and IE — including the count converter, AQL sampling, SMV operation breakdown, and the FOB cost sheet.
 * **Knowledge Base:** 249 textile terms in Bangla + English, offline, each linked to its calculator where one exists.
 * **Intro onboarding** on first launch (3 slides, language chooser), gated by a saved flag like the Flutter app.
 * **Modern UI/UX:** Responsive interface with a dark and light theme.

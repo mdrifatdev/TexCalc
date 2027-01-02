@@ -15,6 +15,7 @@ export const FieldKind = {
   nonNegativeInteger: 'nonNegativeInteger',
   nonNegativeNumber: 'nonNegativeNumber',
   percentage: 'percentage',
+  signedNumber: 'signedNumber',
 };
 
 const INTEGER_KEYS = new Set([
@@ -27,7 +28,11 @@ const INTEGER_KEYS = new Set([
 
 const NON_NEGATIVE_INTEGER_KEYS = new Set([
   'defects', 'found', 'defective', 'good', 'minor', 'major', 'critical',
+  'thin', 'thick', 'neps',
 ]);
+
+// Lab colour coordinates (a*/b* are routinely negative).
+const SIGNED_KEYS = new Set(['l1', 'a1', 'b1', 'l2', 'a2', 'b2']);
 
 const NON_NEGATIVE_NUMBER_KEYS = new Set(['downtime']);
 
@@ -48,6 +53,7 @@ export function parseNum(text) {
 }
 
 export function fieldKindFor({ key, unit, labelEn }) {
+  if (SIGNED_KEYS.has(key)) return FieldKind.signedNumber;
   if ((unit === '%' || (labelEn || '').includes('Efficiency')) && !UNCAPPED_PERCENT_KEYS.has(key)) {
     return FieldKind.percentage;
   }
@@ -62,6 +68,7 @@ export function validateField(text, kind) {
   if (t === '') return null;
   const v = parseNum(t);
   if (v === null) return InvalidReason.notANumber;
+  if (kind === FieldKind.signedNumber) return null;
   if (v < 0) return InvalidReason.negative;
   switch (kind) {
     case FieldKind.percentage:
