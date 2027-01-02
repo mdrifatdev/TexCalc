@@ -2,26 +2,28 @@
 
 **Next-Gen Industry Standard Calculator for Textile Engineers**
 
-![Status](https://img.shields.io/badge/Status-Work_in_Progress-orange)
-![Version](https://img.shields.io/badge/Version-1.0.0-blue)
+![Status](https://img.shields.io/badge/Status-Live-brightgreen)
+![Version](https://img.shields.io/badge/Version-1.0.33-blue)
 ![Tech Stack](https://img.shields.io/badge/Tech-Next.js_%7C_React_%7C_Tailwind_v4-emerald)
 
-TexCalc is a bilingual textile engineering calculator built with Next.js, React, and Tailwind CSS. Its server-rendered routes provide search-friendly pages for each textile discipline, while interactive calculators run in the browser.
+**Live site:** https://tex-calc.vercel.app
+
+TexCalc is a bilingual textile engineering calculator built with Next.js, React, and Tailwind CSS — the full v1.0.33 feature set (67 calculators, 12 categories) ported from the Flutter app. Its server-rendered routes provide search-friendly pages for each textile discipline, while interactive calculators run in the browser.
 
 ## ✨ Features
 
 ### 🚀 Current Features
 * **Yarn Count Converter:** Instantly convert between English (Ne), Metric (Nm), Tex, and Denier.
-* **Textile calculators:** Spinning, weaving, knitting, dyeing, garments, textile quality control, and unit converters.
+* **67 textile calculators** across 12 categories: spinning, spinning prep, weaving, weaving prep, knitting, dyeing, finishing, printing, garments, TTQC, converter, and IE — including the count converter, AQL sampling, SMV operation breakdown, and the FOB cost sheet.
+* **Knowledge Base:** 249 textile terms in Bangla + English, offline, each linked to its calculator where one exists.
+* **Intro onboarding** on first launch (3 slides, language chooser), gated by a saved flag like the Flutter app.
 * **Modern UI/UX:** Responsive interface with a dark and light theme.
-* **Theme Support:** Smooth Dark and Light mode toggling.
-* **Bilingual:** Bangla and English interface.
-* **Favorites and history:** Saved locally in the browser.
-* **SEO-ready routes:** Each calculator section and tab has its own static URL and page metadata.
-* **Offline Android app:** Capacitor packages the locally bundled calculator interface; calculations work without an internet connection.
-
-### 📅 Upcoming Features (Roadmap)
-Future plans may include an Android app and additional textile calculators.
+* **Bilingual:** Bangla and English interface (103 UI strings each), switchable any time.
+* **Favorites, history, recent searches:** Saved locally in the browser; history entries reopen calculators with their inputs prefilled (max 10).
+* **Share / copy / feedback:** Share a calculation as text, copy results, and report errors by prefilled email.
+* **SEO-ready routes:** Each calculator has its own static URL (`/calc/:id`, legacy `/<category>/<tab>`) and page metadata.
+* **Offline:** A generated service worker precaches the whole static export, so every calculator and term works without a network after the first visit.
+* **Offline Android app:** Capacitor packages the locally bundled calculator interface (released by CI on git tag).
 
 ## 🛠️ Tech Stack
 * **Frontend:** Next.js App Router and React
