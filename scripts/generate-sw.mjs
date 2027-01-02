@@ -3,7 +3,7 @@
 // base, categories, etc.) works offline after the first visit — matching
 // the Flutter app's offline-by-default behaviour.
 //
-// Run automatically by `npm run build` via the "postbuild" script.
+// Run automatically at the end of `npm run build` (see package.json).
 
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -36,7 +36,49 @@ const files = walk(outDir)
   .filter(({ rel }) => rel !== 'sw.js' && rel !== 'offline-manifest.json')
   .sort((a, b) => a.rel.localeCompare(b.rel));
 
-const precache = Array.from(new Set(files.map(({ rel }) => encodeURI(urlFor(rel)))));
+const precacheSet = new Set(files.map(({ rel }) => encodeURI(urlFor(rel))));
+
+// Also precache each route's RSC payload files. Some hosts (Vercel) serve
+// the flattened dot-form names even though the export only contains the
+// nested folders, so deriving the candidates from the routes (rather than
+// only listing files present in out/) keeps offline client-side navigation
+// working everywhere. Unresolvable candidates are ignored at install time.
+const CATEGORIES = new Set([
+  'spinning', 'weaving', 'knitting', 'dyeing', 'garments', 'ttqc',
+  'converter', 'finishing', 'printing', 'spinning-prep', 'weaving-prep', 'ie',
+]);
+const STATIC_ROUTES = new Set(['knowledge', 'intro', 'smv-ops', 'cost-sheet']);
+
+function rscCandidates(route) {
+  const segs = route.split('/').filter(Boolean);
+  const urls = [`${route}index.txt`, `${route}__next._tree.txt`];
+  const push = (dot, nested) => urls.push(`${route}${dot}`, `${route}${nested}`);
+  if (segs.length === 0) {
+    push('__next.__PAGE__.txt', '__next.__PAGE__.txt');
+  } else if (segs[0] === 'calc' && segs.length === 2) {
+    push('__next.calc.$d$id.__PAGE__.txt', '__next.calc/$d$id/__PAGE__.txt');
+  } else if (segs[0] === 'category' && segs.length === 2) {
+    push('__next.category.$d$id.__PAGE__.txt', '__next.category/$d$id/__PAGE__.txt');
+  } else if (segs.length === 1 && STATIC_ROUTES.has(segs[0])) {
+    push(`__next.${segs[0]}.__PAGE__.txt`, `__next.${segs[0]}/__PAGE__.txt`);
+  } else if (segs.length === 1 && CATEGORIES.has(segs[0])) {
+    push('__next.$d$category.__PAGE__.txt', '__next.$d$category/__PAGE__.txt');
+  } else if (segs.length === 2) {
+    push('__next.$d$category.$d$tab.__PAGE__.txt', '__next.$d$category/$d$tab/__PAGE__.txt');
+  }
+  return urls;
+}
+
+const routes = new Set(['/']);
+for (const { rel } of files) {
+  if (rel === 'index.html') continue;
+  if (rel.endsWith('/index.html')) routes.add(`/${rel.slice(0, -'index.html'.length)}`);
+}
+for (const route of routes) {
+  for (const url of rscCandidates(route)) precacheSet.add(encodeURI(url));
+}
+
+const precache = Array.from(precacheSet).sort();
 
 // Cache name changes whenever any exported file changes (path + size +
 // mtime), so a new deployment replaces the previous offline cache.
