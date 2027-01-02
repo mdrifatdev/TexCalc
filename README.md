@@ -3,7 +3,7 @@
 **Next-Gen Industry Standard Calculator for Textile Engineers**
 
 ![Status](https://img.shields.io/badge/Status-Live-brightgreen)
-![Version](https://img.shields.io/badge/Version-1.0.33-blue)
+![Version](https://img.shields.io/badge/Version-1.1.0-blue)
 ![Tech Stack](https://img.shields.io/badge/Tech-Next.js_%7C_React_%7C_Tailwind_v4-emerald)
 
 **Live site:** https://tex-calc.vercel.app
@@ -21,8 +21,10 @@ TexCalc is a bilingual textile engineering calculator built with Next.js, React,
 * **Bilingual:** Bangla and English interface (103 UI strings each), switchable any time.
 * **Favorites, history, recent searches:** Saved locally in the browser; history entries reopen calculators with their inputs prefilled (max 10).
 * **Share / copy / feedback:** Share a calculation as text, copy results, and report errors by prefilled email.
-* **SEO-ready routes:** Each calculator has its own static URL (`/calc/:id`, legacy `/<category>/<tab>`) and page metadata.
-* **Offline:** A generated service worker precaches the whole static export, so every calculator and term works without a network after the first visit.
+* **SEO-ready routes:** Each calculator has its own static URL (`/calc/:id`, legacy `/<category>/<tab>`), page metadata, Open Graph/Twitter cards, a canonical sitemap (`/sitemap.xml`) and `robots.txt`.
+* **Installable PWA:** Web app manifest with 192/512 PNG icons, maskable icon, Apple touch icon and app shortcuts — installable on Android, iOS and desktop.
+* **Offline:** A generated service worker precaches the whole static export, so every calculator and term works without a network after the first visit. It checks for a new deployment on every load and refreshes once when a new version takes over.
+* **Tested:** `npm test` runs a Node regression suite covering all 71 calculators, Flutter-pinned formula values, validation, costing, feedback, search, the knowledge base, sitemap and PWA assets.
 * **Offline Android app:** Capacitor packages the locally bundled calculator interface (released by CI on git tag).
 
 ## 🛠️ Tech Stack
@@ -57,7 +59,14 @@ Follow these steps to run the project locally on your machine.
     npm run dev
     ```
 
-4.  **View in Browser:**
+4.  **Run tests / lint / production build:**
+    ```bash
+    npm test
+    npm run lint
+    npm run build
+    ```
+
+5.  **View in Browser:**
     Open `http://localhost:5000` to view it in the browser. The development server listens on the local network, so you can also test it from a phone on the same network.
 
 ### Build the Android app

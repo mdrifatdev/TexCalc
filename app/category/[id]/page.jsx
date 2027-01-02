@@ -1,5 +1,6 @@
 import CategoryPage from '../../../src/components/calc/CategoryPage';
 import { categoryById, categories } from '../../../src/utils/calculators';
+import { socialMetadata } from '../../../src/utils/seo';
 
 export const dynamicParams = false;
 
@@ -11,9 +12,12 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const cat = categoryById(id);
   if (!cat) return { title: 'TexCalc' };
+  const title = `${cat.titleEn} Calculators`;
   return {
-    title: `${cat.titleEn} Calculators`,
+    title,
     description: cat.descEn,
+    // Legacy deep link: point search engines at the canonical /:category/ URL.
+    ...socialMetadata({ title, description: cat.descEn, path: `/${cat.id}/` }),
   };
 }
 

@@ -1636,6 +1636,19 @@ const searchSynonyms = {
   'প্রডাকশন': ['উৎপাদন', 'production'],
   'খরচ': ['কস্ট', 'cost'],
   'কস্ট': ['খরচ', 'cost'],
+  'আর্দ্রতা': ['ময়েশ্চার', 'moisture', 'regain'],
+  'আইপিআই': ['ইমপারফেকশন', 'imperfection', 'ipi'],
+  'ডেল্টা': ['δε', 'delta', 'রঙের পার্থক্য', 'colour difference'],
+  'kwh': ['motor', 'electricity', 'বিদ্যুৎ', 'মোটর'],
+  'মোটর': ['motor', 'electricity', 'বিদ্যুৎ', 'kwh'],
+};
+
+// Extra lookup terms for calculators added after the Flutter v1.0.33 port.
+const searchAliases = {
+  'sp-moisture': ['moisture regain', 'আর্দ্রতা', 'ওজন সংশোধন', 'conditioned weight'],
+  'sp-imperfection': ['ipi', 'আইপিআই', 'ইমপারফেকশন', 'thin thick neps'],
+  'dy-deltae': ['delta e', 'deltae', 'δε', 'ডেল্টা', 'রঙের পার্থক্য', 'colour difference'],
+  'ie-motor': ['kwh', 'বিদ্যুৎ খরচ', 'মোটর খরচ', 'electricity cost', 'energy cost', 'units'],
 };
 
 function searchHaystack(c) {
@@ -1646,6 +1659,7 @@ function searchHaystack(c) {
     c.formulaBn, c.formulaEn,
     ...(c.formulaNoteBn ? [c.formulaNoteBn] : []),
     ...(c.formulaNoteEn ? [c.formulaNoteEn] : []),
+    ...(searchAliases[c.id] || []),
   ];
   for (const i of c.inputs) parts.push(i.key, i.labelBn, i.labelEn, i.unit);
   return parts.join(' ').toLowerCase();

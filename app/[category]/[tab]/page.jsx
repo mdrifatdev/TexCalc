@@ -4,6 +4,7 @@ import {
   getAllTabStaticParams,
   resolveCalculatorForRoute,
 } from '../../../src/utils/calculators';
+import { socialMetadata } from '../../../src/utils/seo';
 
 export const dynamicParams = false;
 
@@ -15,9 +16,12 @@ export async function generateMetadata({ params }) {
   const { category, tab } = await params;
   const def = resolveCalculatorForRoute(category, tab);
   if (!def) return { title: 'TexCalc' };
+  const title = `${def.titleEn} — ${def.titleBn}`;
   return {
-    title: `${def.titleEn} — ${def.titleBn}`,
+    title,
     description: def.formulaEn,
+    // Legacy /:category/:tab URL: canonical points to the /calc/:id/ page.
+    ...socialMetadata({ title, description: def.formulaEn, path: `/calc/${def.id}/` }),
   };
 }
 

@@ -1,16 +1,38 @@
 import './globals.css';
 import Providers from './providers';
+import {
+  SITE_URL,
+  SITE_TITLE,
+  SITE_DESCRIPTION,
+  socialMetadata,
+} from '../src/utils/seo';
 
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'TexCalc — Textile Engineering Calculators',
+    default: SITE_TITLE,
     template: '%s | TexCalc',
   },
-  description:
-    'Free textile engineering calculators for spinning, weaving, knitting, dyeing, garments, and textile quality control.',
+  description: SITE_DESCRIPTION,
   applicationName: 'TexCalc',
+  manifest: '/manifest.webmanifest',
+  ...socialMetadata({ title: SITE_TITLE, description: SITE_DESCRIPTION, path: '/' }),
   icons: {
-    icon: '/favicon.svg',
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    shortcut: '/favicon.svg',
+  },
+  appleWebApp: {
+    capable: true,
+    title: 'TexCalc',
+    statusBarStyle: 'black-translucent',
+  },
+  formatDetection: {
+    telephone: false,
   },
   keywords: [
     'textile calculator',
@@ -18,15 +40,29 @@ export const metadata = {
     'yarn count converter',
     'fabric GSM calculator',
     'AQL calculator',
+    'spinning calculator',
+    'weaving calculator',
+    'garments costing',
   ],
-  openGraph: {
-    type: 'website',
-    locale: 'bn_BD',
-    siteName: 'TexCalc',
-    title: 'TexCalc — Textile Engineering Calculators',
-    description:
-      'Free textile engineering calculators for spinning, weaving, knitting, dyeing, garments, and textile quality control.',
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
   },
+};
+
+export const viewport = {
+  themeColor: '#0f1117',
+  colorScheme: 'dark light',
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }) {
