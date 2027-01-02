@@ -4,15 +4,30 @@
 
 export const FEEDBACK_EMAIL = 'mdrifatdevs@gmail.com';
 
+// English fallbacks, matching Flutter's feedbackUri() defaults when no
+// translator is supplied (e.g. direct calls in tests or future callers).
+const EN_FALLBACK = {
+  feedbackSubject: 'TexCalc Feedback',
+  feedbackSubjectReport: 'TexCalc: Formula wrong — {name}',
+  feedbackNoMail: 'Could not open the mail app — write to mdrifatdevs@gmail.com',
+};
+
+function translate(t, key, params = {}) {
+  let s = typeof t === 'function' ? t(key) : null;
+  if (s == null || s === '' || s === key) s = EN_FALLBACK[key] ?? key;
+  for (const [k, v] of Object.entries(params)) s = s.replaceAll(`{${k}}`, v);
+  return s;
+}
+
 /**
  * Builds the mailto: link. The subject carries the calculator name for
  * error reports, or is a plain feedback subject. Subject follows the
- * current language via `t`.
+ * current language via `t`; without `t` it falls back to English.
  */
-export function feedbackHref({ calculatorName = null, details = null, t }) {
+export function feedbackHref({ calculatorName = null, details = null, t } = {}) {
   const subject = calculatorName == null
-    ? t('feedbackSubject')
-    : t('feedbackSubjectReport').replaceAll('{name}', calculatorName);
+    ? translate(t, 'feedbackSubject')
+    : translate(t, 'feedbackSubjectReport', { name: calculatorName });
   const bodyParts = [];
   if (calculatorName != null) bodyParts.push(`Calculator: ${calculatorName}`);
   if (details != null && String(details).length > 0) bodyParts.push(`Inputs: ${details}`);
@@ -34,6 +49,6 @@ export function openFeedback({ calculatorName = null, details = null, t, onFail 
     a.click();
     a.remove();
   } catch {
-    if (onFail) onFail(t('feedbackNoMail'));
+    if (onFail) onFail(translate(t, 'feedbackNoMail'));
   }
 }

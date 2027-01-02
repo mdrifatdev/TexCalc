@@ -1049,8 +1049,8 @@ const calculators = [
   {
     id: 'tt-quality', category: 'ttqc',
     titleBn: 'কোয়ালিটি মেট্রিক্স', titleEn: 'Quality Metrics',
-    formulaBn: 'DPMO = (Defects / Sample) × 1,000,000  •  FPY = (1 − DPMO/10⁶) × 100',
-    formulaEn: 'DPMO = (Defects / Sample) × 1,000,000  •  FPY = (1 − DPMO/10⁶) × 100',
+    formulaBn: 'DPMO = (Defects / Sample) × 1,000,000  •  FPY = (1 − DPMO/10⁶) × 100  •  CpK = Sigma / 3  •  অডিট স্কোর = (1 − Findings / Possible) × 100',
+    formulaEn: 'DPMO = (Defects / Sample) × 1,000,000  •  FPY = (1 − DPMO/10⁶) × 100  •  CpK = Sigma / 3  •  Audit Score = (1 − Findings / Possible) × 100',
     hasMainResult: false,
     inputs: [
       I('defects', 'ডিফেক্ট সংখ্যা', 'Defects', '', 25),

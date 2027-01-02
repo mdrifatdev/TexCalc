@@ -1,5 +1,5 @@
 // Post-build step: writes out/sw.js with a precache list of every file in
-// the static export, so the whole app (all 67 calculators, the knowledge
+// the static export, so the whole app (all 71 calculators, the knowledge
 // base, categories, etc.) works offline after the first visit — matching
 // the Flutter app's offline-by-default behaviour.
 //

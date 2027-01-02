@@ -210,14 +210,18 @@ export default function CountConverter() {
   };
 
   const handleSaveManual = () => {
-    saveHistory(stateRef.current.vals);
+    const cur = stateRef.current;
+    const complete =
+      cur.error === null && FIELDS.every((field) => cur.vals[field] !== '');
+    if (!complete) return;
+    saveHistory(cur.vals);
     flashSaved();
   };
 
   const handleReset = () => {
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
     autoSaveTimerRef.current = null;
-    userEditedRef.current = true;
+    userEditedRef.current = false;
     setResultDecimals(decimalsRef.current);
     commit({ vals: { ...EMPTY }, source: 'Ne', error: null });
   };
@@ -316,7 +320,12 @@ export default function CountConverter() {
         ) : null}
 
         <div className="flex gap-3">
-          <button type="button" onClick={handleSaveManual} className={`${btnPrimary} flex-1`}>
+          <button
+            type="button"
+            onClick={handleSaveManual}
+            disabled={!hasResult}
+            className={`${btnPrimary} flex-1`}
+          >
             {justSaved ? <Check size={18} /> : <History size={18} />}
             <span className="truncate">{justSaved ? t('savedResult') : t('saveResult')}</span>
           </button>

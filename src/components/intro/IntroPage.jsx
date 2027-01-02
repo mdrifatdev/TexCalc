@@ -117,7 +117,7 @@ export default function IntroPage() {
             <div className="space-y-3">
               <FeatureRow
                 icon={Calculator}
-                label={`${isBn ? '৬৭' : '67'} ${t('calculators')}`}
+                label={`${isBn ? '৭১' : '71'} ${t('calculators')}`}
               />
               <FeatureRow
                 icon={Zap}
