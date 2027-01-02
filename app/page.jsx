@@ -1,9 +1,9 @@
 import Home from '../src/features/Home';
 
 export const metadata = {
-  title: 'Free Textile Engineering Calculators',
+  title: 'TexCalc — 67 Free Textile Engineering Calculators',
   description:
-    'Explore free textile calculators for spinning, weaving, knitting, dyeing, garment production, quality control, and unit conversion.',
+    '67 free textile calculators for spinning, weaving, knitting, dyeing, finishing, printing, garments, quality control and unit conversion — plus a 249-term offline textile glossary.',
 };
 
 export default function HomePage() {

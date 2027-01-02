@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 5000",
     "build": "next build",
+    "postbuild": "node scripts/fix-rsc-paths.mjs && node scripts/generate-sw.mjs",
     "lint": "eslint .",
     "android:add": "npm run build && cap add android",
     "android:sync": "cap sync android",

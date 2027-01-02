@@ -1,105 +1,128 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { Wind, Grid3x3, Layers, Droplets, Shirt, ClipboardCheck, Home, Star, RefreshCw } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import {
+  BookOpen,
+  Home,
+  ListChecks,
+  ReceiptText,
+  Star,
+} from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import { useApp } from '../../context/AppContext';
-import { ALL_CALCULATORS } from '../../utils/calculators';
-
-const navItems = [
-  { path: '/',         labelKey: 'home',     icon: Home },
-  { path: '/spinning', labelKey: 'spinning', icon: Wind },
-  { path: '/weaving',  labelKey: 'weaving',  icon: Grid3x3 },
-  { path: '/knitting', labelKey: 'knitting', icon: Layers },
-  { path: '/dyeing',   labelKey: 'dyeing',   icon: Droplets },
-  { path: '/garments', labelKey: 'garments', icon: Shirt },
-  { path: '/ttqc',     labelKey: 'ttqc',     icon: ClipboardCheck },
-  { path: '/converter', labelKey: 'converter', icon: RefreshCw },
-];
+import { categories, findCalculator, calculatorsForCategory } from '../../utils/calculators';
+import { CATEGORY_META } from '../calc/categoryMeta';
 
 export default function Sidebar({ open, onClose }) {
-  const { t, lang } = useLang();
+  const { t, isBn } = useLang();
   const { favorites } = useApp();
-  const pathname = usePathname();
-  const router = useRouter();
+  const pathname = usePathname() || '/';
 
   const linkClass = (isActive) =>
     [
-      'flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200',
+      'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200',
       isActive
-        ? 'border-l-4 border-accent text-accent bg-accent/10 pl-3'
-        : 'border-l-4 border-transparent text-light-muted dark:text-dark-muted hover:text-slate-900 dark:hover:text-white hover:bg-light-border/50 dark:hover:bg-dark-border/50',
+        ? 'bg-accent/12 text-accent font-semibold'
+        : 'text-light-muted dark:text-dark-muted hover:bg-light-border/50 hover:text-slate-900 dark:hover:bg-dark-border/50 dark:hover:text-white',
     ].join(' ');
 
-  const favCalcs = favorites
-    .map((id) => ALL_CALCULATORS.find((c) => c.id === id))
-    .filter(Boolean);
+  const isActive = (href) =>
+    pathname === href ||
+    pathname === `${href}/` ||
+    (href !== '/' && pathname.startsWith(`${href}/`)) ||
+    (href.startsWith('/calc/') && pathname.startsWith(href));
+
+  const favCalcs = favorites.map((id) => findCalculator(id)).filter(Boolean);
+
+  const tools = [
+    { href: '/knowledge', label: t('knowledgeBase'), Icon: BookOpen },
+    { href: '/smv-ops', label: isBn ? 'SMV ব্রেকডাউন' : 'SMV Breakdown', Icon: ListChecks },
+    { href: '/cost-sheet', label: isBn ? 'FOB কস্ট শিট' : 'FOB Cost Sheet', Icon: ReceiptText },
+  ];
 
   return (
     <>
       {/* Mobile overlay */}
-      {open && (
+      {open ? (
         <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden animate-fade-in"
+          className="fixed inset-0 z-40 bg-black/50 animate-fade-in lg:hidden"
           onClick={onClose}
         />
-      )}
+      ) : null}
 
       {/* Sidebar — always fixed, visible on lg+ via lg:translate-x-0 */}
       <aside
         className={[
-          'fixed top-16 left-0 z-40 h-[calc(100vh-4rem)] w-60 flex flex-col',
-          'bg-light-surface dark:bg-dark-surface border-r border-light-border dark:border-dark-border',
+          'fixed left-0 top-16 z-40 flex h-[calc(100vh-4rem)] w-60 flex-col',
+          'border-r border-light-border bg-light-surface dark:border-dark-border dark:bg-dark-surface',
           'transition-transform duration-300 ease-in-out',
           open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
         ].join(' ')}
       >
-        {/* Main nav */}
-        <nav className="overflow-y-auto py-4 px-3 space-y-1 flex-1">
-          {navItems.map(({ path, labelKey, icon: Icon }, idx) => (
-            <div
-              key={path}
-              className="animate-fade-up"
-              style={{ animationDelay: `${idx * 45}ms` }}
-            >
-              <Link
-                href={path}
-                className={linkClass(
-                  pathname === path || (path !== '/' && pathname.startsWith(`${path}/`))
-                )}
-                onClick={onClose}
-              >
+        <nav className="flex-1 space-y-3 overflow-y-auto px-3 py-4">
+          <div className="space-y-1">
+            <Link href="/" className={linkClass(isActive('/'))} onClick={onClose}>
+              <Home size={18} />
+              <span>{t('home')}</span>
+            </Link>
+            {tools.map(({ href, label, Icon }) => (
+              <Link key={href} href={href} className={linkClass(isActive(href))} onClick={onClose}>
                 <Icon size={18} />
-                <span>{t(labelKey)}</span>
+                <span>{label}</span>
               </Link>
+            ))}
+          </div>
+
+          <div>
+            <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-wider text-light-muted dark:text-dark-muted">
+              {t('categories')}
+            </p>
+            <div className="space-y-0.5">
+              {categories.map((cat) => {
+                const meta = CATEGORY_META[cat.id];
+                const Icon = meta ? meta.Icon : Home;
+                const count = calculatorsForCategory(cat.id).length;
+                return (
+                  <Link
+                    key={cat.id}
+                    href={`/${cat.id}`}
+                    className={linkClass(isActive(`/${cat.id}`))}
+                    onClick={onClose}
+                  >
+                    <Icon size={17} style={{ color: meta ? meta.color : undefined }} />
+                    <span className="min-w-0 flex-1 truncate">
+                      {isBn ? cat.titleBn : cat.titleEn}
+                    </span>
+                    <span className="text-[11px] font-semibold opacity-60">{count}</span>
+                  </Link>
+                );
+              })}
             </div>
-          ))}
+          </div>
         </nav>
 
         {/* Favourites section */}
-        {favCalcs.length > 0 && (
-          <div className="border-t border-light-border dark:border-dark-border px-3 py-4 shrink-0 max-h-52 overflow-y-auto animate-fade-up">
-            <p className="text-[10px] font-semibold text-light-muted dark:text-dark-muted uppercase tracking-wider mb-2 px-1">
-              {t('favoritesTitle')}
+        {favCalcs.length > 0 ? (
+          <div className="max-h-56 shrink-0 overflow-y-auto border-t border-light-border px-3 py-4 dark:border-dark-border">
+            <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-light-muted dark:text-dark-muted">
+              {t('favorites')}
             </p>
             <div className="space-y-1">
               {favCalcs.map((c) => (
-                <button
+                <Link
                   key={c.id}
-                  onClick={() => {
-                    router.push(`${c.page}/${encodeURIComponent(c.tabId)}`);
-                    onClose();
-                  }}
-                  className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs text-light-muted dark:text-dark-muted hover:text-accent hover:bg-accent/10 transition-all duration-200"
+                  href={`/calc/${c.id}`}
+                  onClick={onClose}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-light-muted transition-all duration-200 hover:bg-accent/10 hover:text-accent dark:text-dark-muted"
                 >
-                  <Star size={11} className="fill-accent text-accent shrink-0" />
-                  <span className="truncate">{c[lang === 'bn' ? 'bn' : 'en']}</span>
-                </button>
+                  <Star size={11} className="shrink-0 fill-accent text-accent" />
+                  <span className="truncate">{isBn ? c.titleBn : c.titleEn}</span>
+                </Link>
               ))}
             </div>
           </div>
-        )}
+        ) : null}
       </aside>
     </>
   );
